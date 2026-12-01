@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>maatu: talk in Kannada, Hindi or English</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,300..800&family=Anek+Kannada:wdth,wght@75..125,300..800&family=Anek+Latin:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1 class="brand"><span class="brand-kn" lang="kn">ಮಾತು</span><span class="brand-lat">maatu</span></h1>
+    <p class="tagline">Talk to it in Kannada, Hindi, or a mix with English. It answers out loud, and shows where every millisecond went.</p>
+  </header>
+
+  <section class="controls" aria-label="Call controls">
+    <button id="call" class="call" type="button" aria-pressed="false">
+      <span class="call-dot" aria-hidden="true"></span><span id="call-label">Start talking</span>
+    </button>
+    <button id="replay" class="call ghost" type="button" hidden>Play a recorded call</button>
+    <div class="meter" aria-hidden="true"><div id="level"></div></div>
+    <p id="status" class="status" role="status">Microphone off</p>
+
+    <details class="settings">
+      <summary>Settings</summary>
+      <label>Language
+        <select id="lang">
+          <option value="auto">Detect (Kannada or Hindi)</option>
+          <option value="kn">Kannada</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="speculative" checked> Start answering during the pause</label>
+      <label><input type="checkbox" id="bargein" checked> Let me interrupt (use headphones)</label>
+      <label>Wait for silence
+        <select id="hangover">
+          <option value="320">320 ms</option>
+          <option value="480" selected>480 ms</option>
+          <option value="640">640 ms</option>
+          <option value="800">800 ms</option>
+        </select>
+      </label>
+    </details>
+  </section>
+
+  <main class="stage">
+    <section class="chat" aria-label="Conversation">
+      <ol id="log" class="log" aria-live="polite"></ol>
+      <p id="empty" class="empty">Press <b>Start talking</b> and say something like
+        <span lang="kn">“ನಾಳೆ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತಾ?”</span> or
+        <span lang="hi">“मुझे कल का weather बताओ”</span>.</p>
+    </section>
+
+    <section class="timing" aria-label="Latency of the last answer">
+      <h2>Last answer</h2>
+      <p class="big"><span id="e2e">–</span><small> ms from the end of your speech to the first sound back</small></p>
+      <svg id="waterfall" class="waterfall" viewBox="0 0 420 190" role="img" aria-label="Latency breakdown"></svg>
+      <dl class="summary">
+        <div><dt>Answers</dt><dd id="n-turns">0</dd></div>
+        <div><dt>Median</dt><dd id="p50">–</dd></div>
+        <div><dt>Slowest 5%</dt><dd id="p95">–</dd></div>
+        <div><dt>Under 1 s</dt><dd id="under1">–</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Speech recognition: AI4Bharat IndicConformer. Voice: Meta MMS-TTS. Language model: served by
+    <a href="https://github.com/9shrey/nanoserve">nanoserve</a>.
+    <a href="https://github.com/9shrey/maatu">Source and measurements</a>.
+  </footer>
+  <script type="module" src="static/app.js"></script>
+</body>
+</html>

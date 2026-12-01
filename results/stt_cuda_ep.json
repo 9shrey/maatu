@@ -1,0 +1,10 @@
+{
+  "what": "IndicConformer-600M int8 ONNX on onnxruntime-gpu 1.32 CUDAExecutionProvider vs CPU (4 threads), 5 s Hindi utterance, warm",
+  "cpu_ms": 550,
+  "cuda_ep_ms": [604, 632, 859, 789, 758, 749, 775, 846],
+  "cuda_ep_10s_ms": [1261, 1308, 1261, 1303, 1133],
+  "memcpy_nodes_added": 742,
+  "vram_mib_process": 422,
+  "same_transcript_as_cpu": true,
+  "conclusion": "int8 ops (DynamicQuantizeLinear/MatMulInteger) fall back to CPU; host-device copies make it slower than CPU. STT stays on CPU."
+}

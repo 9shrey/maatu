@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  tests:
+    # Unit and integration tests run with stand-in models (no weight downloads): VAD
+    # endpointing, the turn pipeline (speculation, barge-in, held audio), WebSocket protocol,
+    # log-mel parity against a fixture from the model's own frontend, chunked vocoding,
+    # code-mixed WER scoring. Tests marked `models` need the real weights and run locally.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libsndfile1
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev]"
+      - run: ruff check maatu tests scripts
+      - run: pytest -q -rs

@@ -1,0 +1,120 @@
+{
+  "name": "dev",
+  "vad": {
+    "ms_per_32ms_window": 0.201
+  },
+  "tokens": {
+    "hi": {
+      "words": 4080,
+      "tokens_per_word": 4.14
+    },
+    "kn": {
+      "words": 13286,
+      "tokens_per_word": 11.61
+    },
+    "en": {
+      "words": 1724,
+      "tokens_per_word": 1.29
+    }
+  },
+  "date": "2026-12-01 15:18",
+  "stt": {
+    "device": "cpu (onnxruntime int8)",
+    "threads": 4,
+    "utterances": 28,
+    "audio_s": {
+      "p50": 6.2,
+      "p95": 6.8,
+      "mean": 5.9
+    },
+    "ms": {
+      "p50": 677.1,
+      "p95": 793.6,
+      "mean": 668.7
+    },
+    "rtf": 0.115,
+    "parts_ms_mean": {
+      "frontend": 9.4,
+      "encoder": 646.7,
+      "ctc": 5.5,
+      "decode": 7.0
+    },
+    "ms_per_audio_s": 113.8
+  },
+  "tts": {
+    "device": "cpu",
+    "kn": {
+      "first_audio_ms": {
+        "p50": 210.9,
+        "p95": 225.8,
+        "mean": 205.4
+      },
+      "whole_sentence_ms": {
+        "p50": 1605.3,
+        "p95": 1979.9,
+        "mean": 1557.3
+      },
+      "rtf_streamed": 0.32,
+      "rtf_whole": 0.264
+    },
+    "hi": {
+      "first_audio_ms": {
+        "p50": 194.8,
+        "p95": 221.4,
+        "mean": 193.9
+      },
+      "whole_sentence_ms": {
+        "p50": 1077.4,
+        "p95": 2014.6,
+        "mean": 1263.7
+      },
+      "rtf_streamed": 0.333,
+      "rtf_whole": 0.261
+    },
+    "en": {
+      "first_audio_ms": {
+        "p50": 205.7,
+        "p95": 215.3,
+        "mean": 204.6
+      },
+      "whole_sentence_ms": {
+        "p50": 803.4,
+        "p95": 1069.9,
+        "mean": 839.8
+      },
+      "rtf_streamed": 0.302,
+      "rtf_whole": 0.259
+    }
+  },
+  "llm": {
+    "url": "http://127.0.0.1:8000/v1",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "kn": {
+      "ttft_ms": {
+        "p50": 553.7,
+        "p95": 645.2,
+        "mean": 577.2
+      },
+      "decode_tok_s": 12.2,
+      "reply_tokens_mean": 56.0
+    },
+    "hi": {
+      "ttft_ms": {
+        "p50": 494.2,
+        "p95": 502.4,
+        "mean": 492.8
+      },
+      "decode_tok_s": 12.5,
+      "reply_tokens_mean": 64.5
+    },
+    "en": {
+      "ttft_ms": {
+        "p50": 390.1,
+        "p95": 395.0,
+        "mean": 391.0
+      },
+      "decode_tok_s": 12.1,
+      "reply_tokens_mean": 31.5
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "idle": {
+    "per_process_mib": {
+      "other:3592": 11,
+      "other:5105": 102,
+      "other:6472": 94,
+      "llm": 1170,
+      "maatu": 546
+    },
+    "gpu_used_mib": 2289,
+    "gpu_total_mib": 4096
+  },
+  "after_bench": {
+    "per_process_mib": {
+      "other:3592": 24,
+      "other:5105": 87,
+      "other:6472": 109,
+      "llm": 1206,
+      "maatu": 624
+    },
+    "gpu_used_mib": 2408,
+    "gpu_total_mib": 4096
+  }
+}

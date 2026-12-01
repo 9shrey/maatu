@@ -1,0 +1,82 @@
+{
+  "name": "gpu",
+  "llm": {
+    "url": "http://127.0.0.1:8000/v1",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "kn": {
+      "ttft_ms": {
+        "p50": 182.2,
+        "p95": 266.2,
+        "mean": 200.7
+      },
+      "decode_tok_s": 27.3,
+      "reply_tokens_mean": 56.0
+    },
+    "hi": {
+      "ttft_ms": {
+        "p50": 177.9,
+        "p95": 184.4,
+        "mean": 179.2
+      },
+      "decode_tok_s": 27.0,
+      "reply_tokens_mean": 64.5
+    },
+    "en": {
+      "ttft_ms": {
+        "p50": 108.9,
+        "p95": 110.1,
+        "mean": 109.0
+      },
+      "decode_tok_s": 26.5,
+      "reply_tokens_mean": 31.5
+    }
+  },
+  "date": "2026-12-01 15:05",
+  "tts": {
+    "device": "cuda",
+    "kn": {
+      "first_audio_ms": {
+        "p50": 65.4,
+        "p95": 74.9,
+        "mean": 66.4
+      },
+      "whole_sentence_ms": {
+        "p50": 177.3,
+        "p95": 389.1,
+        "mean": 220.5
+      },
+      "rtf_streamed": 0.047,
+      "rtf_whole": 0.036
+    },
+    "hi": {
+      "first_audio_ms": {
+        "p50": 65.2,
+        "p95": 68.1,
+        "mean": 64.6
+      },
+      "whole_sentence_ms": {
+        "p50": 186.7,
+        "p95": 475.4,
+        "mean": 241.8
+      },
+      "rtf_streamed": 0.059,
+      "rtf_whole": 0.046
+    },
+    "en": {
+      "first_audio_ms": {
+        "p50": 66.8,
+        "p95": 70.3,
+        "mean": 66.8
+      },
+      "whole_sentence_ms": {
+        "p50": 112.9,
+        "p95": 133.4,
+        "mean": 115.5
+      },
+      "rtf_streamed": 0.044,
+      "rtf_whole": 0.036
+    },
+    "peak_allocated_mib": 497,
+    "weights_mib": 415
+  }
+}
