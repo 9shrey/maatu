@@ -27,6 +27,8 @@ jobs:
           cp -r web/* site/static/
           cp web/index.html site/index.html
           rm -f site/static/index.html site/static/_test.wav
+          # the page draws the recorded call from its transcript (~16 KB); the 2.4 MB audio loads only on Play
+          python3 -c "import json; d = json.load(open('web/replay/session.json')); json.dump({k: v for k, v in d.items() if k not in ('caller_pcm16', 'frames')}, open('site/static/replay/call.json', 'w'), ensure_ascii=False, separators=(',', ':'))"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

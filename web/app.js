@@ -15,6 +15,8 @@ const dropped = new Set();     // turns we were told to interrupt: ignore their 
 const turns = new Map();       // turn id -> {user, bot} bubbles
 let pendingUser = null;        // bubble for speech that has no turn id yet
 const e2eHistory = [];
+let refQueue = [];             // recorded calls: the test-set text of each utterance, in order
+let autoScroll = true;         // off while a recorded call is drawn at once, so the page doesn't jump
 
 function setStatus(text, state = "") {
   statusEl.textContent = text;
@@ -36,7 +38,7 @@ function bubble(kind, text = "") {
   body.textContent = text;
   li.append(body);
   logEl.append(li);
-  li.scrollIntoView({ block: "nearest" });
+  if (autoScroll) li.scrollIntoView({ block: "nearest" });
   return li;
 }
 
@@ -50,6 +52,32 @@ function setMeta(li, text) {
   let m = li.querySelector(".meta");
   if (!m) { m = document.createElement("span"); m.className = "meta"; li.append(m); }
   m.textContent = text;
+}
+
+function setRef(li, text) {
+  // what the caller actually read, as the test set writes it (English words often in Latin script)
+  const r = document.createElement("span");
+  r.className = "ref";
+  const lab = document.createElement("span");
+  lab.className = "ref-lab";
+  lab.textContent = "Test-set text";
+  const body = document.createElement("span");
+  body.textContent = text;
+  body.lang = scriptLang(text);
+  r.append(lab, body);
+  li.append(r);
+}
+
+function resetCall() {
+  logEl.replaceChildren();
+  turns.clear();
+  dropped.clear();
+  pendingUser = null;
+  e2eHistory.length = 0;
+  $("e2e").textContent = "–";
+  $("waterfall").replaceChildren();
+  for (const id of ["p50", "p95", "under1"]) $(id).textContent = "–";
+  $("n-turns").textContent = "0";
 }
 
 // ---------------------------------------------------------------- playback
@@ -108,6 +136,7 @@ function onEvent(ev) {
       li.classList.remove("partial");
       setText(li, ev.text || "(nothing recognised)");
       setMeta(li, { kn: "Kannada", hi: "Hindi" }[ev.lang] || ev.lang);
+      if (refQueue.length) setRef(li, refQueue.shift());
       turns.set(ev.turn, { user: li, bot: null, text: "" });
       break;
     }
@@ -282,24 +311,53 @@ function b64ToInt16(b64) {
   return new Int16Array(bytes.buffer);
 }
 
-function stopReplay(reason = "Replay stopped") {
+function stopReplay(reason = "Replay stopped", redraw = true) {
   replayTimers.forEach(clearTimeout);
   replayTimers = [];
   if (callerSrc) { try { callerSrc.stop(); } catch { /* ended */ } callerSrc = null; }
   stopPlayback();
   replayBtn.setAttribute("aria-pressed", "false");
-  replayBtn.textContent = "Play a recorded call";
+  $("replay-label").textContent = "Play the call with sound";
+  // stopped halfway: put the whole call back on screen
+  if (redraw && (transcript || recording)) drawRecording(transcript || recording);
   setStatus(reason);
+}
+
+let recording = null;
+async function loadRecording() {
+  recording ||= await (await fetch("static/replay/session.json")).json();
+  return recording;
+}
+
+// The transcript and timings of the recorded call without its audio (call.json is written by the Pages
+// build from session.json: ~16 KB instead of 2.4 MB). Falls back to the full recording.
+let transcript = null;
+async function loadTranscript() {
+  if (transcript) return transcript;
+  try {
+    const r = await fetch("static/replay/call.json");
+    if (r.ok) return (transcript = await r.json());
+  } catch { /* not published */ }
+  return (transcript = await loadRecording());
+}
+
+// Draw a recorded call's final state at once, without audio.
+function drawRecording(rec) {
+  resetCall();
+  refQueue = (rec.utterances || []).map((u) => u.reference);
+  autoScroll = false;
+  for (const { ev } of rec.events) onEvent(ev);
+  autoScroll = true;
+  refQueue = [];
 }
 
 async function startReplay() {
   replayBtn.disabled = true;
-  const rec = await (await fetch("static/replay/session.json")).json();
+  const rec = await loadRecording();
   playCtx = playCtx || new AudioContext();
   await playCtx.resume();
-  logEl.replaceChildren();
-  turns.clear();
-  pendingUser = null;
+  resetCall();
+  refQueue = (rec.utterances || []).map((u) => u.reference);
   const caller = b64ToInt16(rec.caller_pcm16);
   const buf = playCtx.createBuffer(1, caller.length, rec.sample_rate);
   const f = new Float32Array(caller.length);
@@ -317,20 +375,21 @@ async function startReplay() {
     replayTimers.push(setTimeout(() => playPcm(fr.turn, b64ToInt16(fr.pcm16)), (fr.t + lead) * 1000));
   }
   const end = Math.max(...rec.frames.map((x) => x.t), caller.length / rec.sample_rate) + 4;
-  replayTimers.push(setTimeout(() => stopReplay("Replay finished"), end * 1000));
+  replayTimers.push(setTimeout(() => stopReplay("Replay finished", false), end * 1000));
   replayBtn.setAttribute("aria-pressed", "true");
-  replayBtn.textContent = "Stop replay";
+  $("replay-label").textContent = "Stop";
   replayBtn.disabled = false;
   setStatus("Replaying a recorded call", "listening");
 }
 
 // #replay-instant: draw a recorded call's final state at once, without audio (static preview)
 async function replayInstant() {
-  const rec = await (await fetch("static/replay/session.json")).json();
-  for (const { ev } of rec.events) onEvent(ev);
-  setStatus("Recorded call (no audio)");
+  drawRecording(await loadTranscript());
+  setStatus("Recorded call, shown without sound");
 }
 if (location.hash === "#replay-instant") replayInstant();
+
+const SET_LANG = { csfleurs_hien: "Hindi-English", mucs_hien: "Hindi-English", fleurs_kn: "Kannada", csfleurs_kaen: "Kannada-English" };
 
 replayBtn.addEventListener("click", () => {
   if (replayBtn.getAttribute("aria-pressed") === "true") stopReplay(); else startReplay();
@@ -339,22 +398,38 @@ replayBtn.addEventListener("click", () => {
 (async () => {
   // offer replay when a recording is published next to the page; hide the live button when
   // there is no server behind the page (static hosting)
+  let hasRecording = false;
   try {
     const r = await fetch("static/replay/session.json", { method: "HEAD" });
+    hasRecording = r.ok;
     if (r.ok) replayBtn.hidden = false;
   } catch { /* no recording */ }
   try {
     const h = await fetch("health");
     if (!h.ok) throw new Error();
   } catch {
+    // static hosting: no speech server, so show the recorded call straight away
+    document.body.classList.add("static");
     callBtn.hidden = true;
     document.querySelector(".settings").hidden = true;
     document.querySelector(".meter").hidden = true;
-    $("empty").textContent = "Press Play a recorded call to hear a real conversation with maatu, recorded on a laptop GPU.";
     const note = document.createElement("p");
     note.className = "replay-note";
-    note.textContent = "This copy of the page has no speech server behind it. Play the recorded call, or run maatu locally to talk to it.";
+    note.textContent = "No speech server runs behind this copy of the page. Run maatu locally to talk to it.";
     document.querySelector(".controls").append(note);
+    if (!hasRecording) return;
+    $("empty").textContent = "Loading the recorded call…";
+    const rec = await loadTranscript();
+    if (location.hash !== "#replay-instant") drawRecording(rec);
+    const sets = [...new Set((rec.utterances || []).map((u) => SET_LANG[u.set] || u.set))];
+    const n = rec.utterances.length;
+    const callNote = $("call-note");
+    callNote.textContent = `A real call, recorded on the laptop GPU. The caller reads ${["no", "one", "two", "three", "four", "five", "six"][n] || n} sentences from public ` +
+      `${sets.join(" and ")} test sets, and the 0.5B language model mostly repeats them back: this shows the pipeline ` +
+      "and its timing, not the model's conversation.";
+    callNote.hidden = false;
+    $("timing-title").textContent = "Last answer in the recording";
+    setStatus("Recorded call, shown without sound");
   }
 })();
 
