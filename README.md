@@ -12,7 +12,7 @@ browser mic ─WebSocket─▶ VAD + endpointing ─▶ speech-to-text ─▶ LL
                          Silero, 32 ms        IndicConformer    nanoserve   MMS-TTS, streamed
 ```
 
-![A recorded call: Hindi-English and Kannada test-set speech in, spoken replies out, and the latency waterfall of the last turn](docs/demo.png)
+![A recorded call: Hindi-English and Kannada test-set speech in, spoken replies out, and the latency of each turn drawn stage by stage](docs/demo.png)
 
 **[Play the recorded call in your browser](https://9shrey.github.io/maatu/)** (no install; the
 page replays it with its original audio and timings).
@@ -103,8 +103,8 @@ flowchart LR
    client is told to drop audio for that turn id, which every audio frame carries.
 
 The browser client is plain JavaScript: an AudioWorklet downsamples the microphone to 16 kHz,
-replies are scheduled as AudioBuffers, and the panel on the right draws each turn's latency
-waterfall from the server's timestamps.
+replies are scheduled as AudioBuffers, and the page draws each turn's latency, stage by stage,
+from the server's timestamps.
 
 ## Results
 

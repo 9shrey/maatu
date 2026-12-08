@@ -7,7 +7,7 @@
   <meta name="description" content="A streaming voice agent for code-mixed Kannada, Hindi and English, built from open models and measured on a 4 GB laptop GPU. Play a recorded call and see where every millisecond went.">
   <meta property="og:title" content="maatu: a voice agent for Kannada, Hindi and English">
   <meta property="og:description" content="Speech in, speech out, streamed over WebSocket on a laptop GPU, with the latency of every stage measured.">
-  <meta name="theme-color" content="#eef1f4">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e8a400'/%3E%3Crect x='7' y='12' width='3' height='8' rx='1.5' fill='%231d2433'/%3E%3Crect x='12.5' y='7' width='3' height='18' rx='1.5' fill='%231d2433'/%3E%3Crect x='18' y='10' width='3' height='12' rx='1.5' fill='%231d2433'/%3E%3Crect x='23.5' y='13' width='3' height='6' rx='1.5' fill='%231d2433'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,23 +16,30 @@
 </head>
 <body>
   <header class="top">
-    <h1 class="brand"><span class="brand-kn" lang="kn">ಮಾತು</span><span class="brand-lat">maatu</span></h1>
-    <div class="top-text">
-      <p class="tagline">A voice agent you talk to in Kannada, Hindi, or either mixed with English. It starts speaking
-        while it is still writing the reply, and shows where each millisecond went. Built from open models on a 4 GB laptop GPU.</p>
-      <p class="top-links"><a href="https://github.com/9shrey/maatu">Code and full results on GitHub</a></p>
+    <div class="top-row">
+      <h1 class="brand"><span class="brand-kn" lang="kn">ಮಾತು</span><span class="brand-lat">maatu</span></h1>
+      <a class="gh" href="https://github.com/9shrey/maatu">Code on GitHub</a>
     </div>
+    <p class="lede">A voice agent you talk to in Kannada, Hindi, or either mixed with English. It starts speaking while
+      it is still writing the reply, and runs on a 4 GB laptop GPU.</p>
   </header>
 
-  <section class="controls" aria-label="Call controls">
-    <button id="call" class="call" type="button" aria-pressed="false">
-      <span class="call-dot" aria-hidden="true"></span><span id="call-label">Start talking</span>
-    </button>
-    <button id="replay" class="call ghost" type="button" hidden><span class="play" aria-hidden="true"></span><span id="replay-label">Play the call with sound</span></button>
-    <div class="meter" aria-hidden="true"><div id="level"></div></div>
-    <p id="status" class="status" role="status">Microphone off</p>
+  <section class="call" aria-labelledby="call-title">
+    <div class="call-head">
+      <h2 id="call-title">A recorded call</h2>
+      <div class="controls" aria-label="Call controls">
+        <button id="replay" class="btn" type="button" hidden><span class="play" aria-hidden="true"></span><span id="replay-label">Play with sound</span></button>
+        <button id="call" class="btn" type="button" aria-pressed="false" hidden>
+          <span class="call-dot" aria-hidden="true"></span><span id="call-label">Start talking</span>
+        </button>
+        <div class="meter" aria-hidden="true" hidden><div id="level"></div></div>
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </div>
+    <p id="call-note" class="call-note">A real call recorded on the laptop GPU: the caller reads test-set sentences and the
+      0.5B model mostly repeats them back, so it shows the pipeline and its timing, not conversation.</p>
 
-    <details class="settings">
+    <details class="settings" hidden>
       <summary>Settings</summary>
       <label>Language
         <select id="lang">
@@ -52,54 +59,48 @@
         </select>
       </label>
     </details>
+
+    <ul class="lanes-key" aria-label="What the bars between turns show">
+      <li><i class="k-wait"></i>Wait for silence</li>
+      <li><i class="k-stt"></i>Transcribe</li>
+      <li><i class="k-llm"></i>Write the first words</li>
+      <li><i class="k-tts"></i>Make the first sound</li>
+      <li><i class="k-target"></i>1 s target</li>
+    </ul>
+
+    <ol id="log" class="log" aria-live="polite"></ol>
+    <p id="empty" class="empty">Loading the recorded call…</p>
+
+    <dl class="summary" aria-label="Latency so far" hidden>
+      <div><dt>Answers</dt><dd id="n-turns">0</dd></div>
+      <div><dt>Median to first sound</dt><dd id="p50">–</dd></div>
+      <div><dt>Slowest 5%</dt><dd id="p95">–</dd></div>
+      <div><dt>Under 1 s</dt><dd id="under1">–</dd></div>
+    </dl>
   </section>
-
-  <main class="stage">
-    <section class="chat" aria-label="Conversation">
-      <p id="call-note" class="call-note" hidden></p>
-      <ol id="log" class="log" aria-live="polite"></ol>
-      <p id="empty" class="empty">Press <b>Start talking</b> and say something like
-        <span lang="kn">“ನಾಳೆ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತಾ?”</span> or
-        <span lang="hi">“मुझे कल का weather बताओ”</span>.</p>
-    </section>
-
-    <section class="timing" aria-label="Latency of the last answer">
-      <h2 id="timing-title">Last answer</h2>
-      <p class="big"><span id="e2e">–</span><small> ms from the end of your speech to the first sound back</small></p>
-      <svg id="waterfall" class="waterfall" viewBox="0 0 420 190" role="img" aria-label="Latency breakdown"></svg>
-      <dl class="summary">
-        <div><dt>Answers</dt><dd id="n-turns">0</dd></div>
-        <div><dt>Median</dt><dd id="p50">–</dd></div>
-        <div><dt>Slowest 5%</dt><dd id="p95">–</dd></div>
-        <div><dt>Under 1 s</dt><dd id="under1">–</dd></div>
-      </dl>
-    </section>
-  </main>
 
   <section class="how" aria-labelledby="how-title">
     <h2 id="how-title">How a turn works</h2>
     <p class="section-lede">The browser streams 20 ms microphone frames over a WebSocket. Each stage starts as soon as the
       one before it has something to give, so the reply starts playing while the model is still writing it.</p>
     <ol class="pipe">
-      <li><b>Hear the pause</b><span>Silero VAD, CPU</span><em>Starts the turn at a 160 ms pause; confirms the end at 480 ms</em></li>
-      <li><b>Transcribe</b><span>IndicConformer-600M, CPU</span><em>635 ms median, language detected in the same pass</em></li>
-      <li><b>Write the reply</b><span>Qwen2.5-0.5B on <a href="https://github.com/9shrey/nanoserve">nanoserve</a>, GPU</span><em>1,056 ms to the first 3 words</em></li>
-      <li><b>Speak</b><span>MMS-TTS, GPU</span><em>89 ms to first audio, streamed inside the sentence</em></li>
+      <li class="s-wait"><b>Hear the pause</b><span>Silero VAD, CPU</span><em>Starts the turn at a 160 ms pause and confirms its end at 480 ms</em></li>
+      <li class="s-stt"><b>Transcribe</b><span>IndicConformer-600M, CPU</span><em>635 ms median, language detected in the same pass</em></li>
+      <li class="s-llm"><b>Write the reply</b><span>Qwen2.5-0.5B on <a href="https://github.com/9shrey/nanoserve">nanoserve</a>, GPU</span><em>1,056 ms to the first 3 words</em></li>
+      <li class="s-tts"><b>Speak</b><span>MMS-TTS, GPU</span><em>89 ms to first audio, streamed inside the sentence</em></li>
     </ol>
   </section>
 
   <section class="results" aria-labelledby="results-title">
     <h2 id="results-title">What the measurements say</h2>
-    <p class="section-lede">From the repository's benchmark runs: 40 real test-set utterances per configuration, streamed in
-      real time on a GTX 1650 laptop GPU. The README has every table and the script that rebuilds it.</p>
+    <p class="section-lede">From the repository's benchmark runs: 40 real test-set utterances per configuration, streamed
+      in real time on a GTX 1650 laptop GPU. The README has every table and the script that rebuilds it.</p>
 
-    <div class="result wide">
-      <div class="result-text">
-        <h3>1.9 s from the end of speech to the first reply audio</h3>
-        <p>That is the median (the slowest 5% take 2.6 s). The target was under 1 s, and this hardware does not reach it:
-          transcription on the CPU and the first three words from the LLM take most of the time.</p>
-        <p>Every other row changes one thing. The gap to the green bar is what the default choice is worth.</p>
-      </div>
+    <article class="result">
+      <h3>1.9 s from the end of speech to the first reply audio</h3>
+      <p>That is the median; the slowest 5% take 2.6 s. The target was under 1 s, and this hardware does not reach it:
+        transcription on the CPU and the first three words from the LLM take most of the time. Each row below changes
+        one thing, so its gap to the first row is what that choice is worth.</p>
       <div class="ablation" role="img" aria-label="Median latency for each configuration. Default 1,878 ms; shorter end-of-turn wait 1,960; no streamed vocoder 2,043; speech synthesis on CPU 2,094; no speculative start 2,324; first chunk after 6 words 2,600; wait for a whole sentence 3,789; everything on CPU 4,130.">
         <div class="abl abl-axis" aria-hidden="true"><span></span><span class="abl-ticks"><span style="left:0%">0</span><span class="t1" style="left:23.8%">1 s target</span><span style="left:47.6%">2 s</span><span style="left:71.4%">3 s</span><span style="left:95.2%">4 s</span></span><span></span></div>
         <div class="abl-rows" aria-hidden="true">
@@ -113,35 +114,34 @@
           <div class="abl"><span class="abl-lab">Everything on CPU</span><span class="abl-track"><span class="abl-bar" style="width:98.3%"></span></span><span class="abl-v">4.13 s</span></div>
         </div>
       </div>
-    </div>
+    </article>
 
-    <div class="result-pair">
-      <div class="result">
-        <h3>Most “errors” on code-mixed speech are the script, not the hearing</h3>
-        <p>Test-set transcripts write English words in Latin script. The model writes them in Devanagari:</p>
-        <div class="compare">
-          <p><span class="compare-lab">Reference</span><span lang="hi">इसने हमें <mark>train</mark>, <mark>car</mark> और इसी प्रकार के कई अन्य <mark>transportation devices</mark> दिए हैं।</span></p>
-          <p><span class="compare-lab">maatu heard</span><span lang="hi">इसने हमें <mark>ट्रेन कार</mark> और इसी प्रकार के कई अन्य <mark>ट्रांसपोर्टेशन डिवाइसस</mark> दिए हैं</span></p>
-        </div>
-        <dl class="wer">
-          <div><dt>Word error rate, exact match</dt><dd>35.0%</dd></div>
-          <div><dt>Counting “train” and “ट्रेन” as the same word</dt><dd>14.1%</dd></div>
-          <div><dt>Hindi words alone</dt><dd>6.0%</dd></div>
-        </dl>
-        <p class="small">CS-FLEURS Hindi-English, 233 real read utterances. The cross-script matcher wrongly accepts an unrelated pair 0.2 to 0.4% of the time.</p>
+    <article class="result">
+      <h3>Most “errors” on code-mixed speech are the script, not the hearing</h3>
+      <p>Test-set transcripts write English words in Latin script. The model writes them in Devanagari:</p>
+      <div class="compare">
+        <p><span class="compare-lab">Reference</span><span lang="hi">इसने हमें <mark>train</mark>, <mark>car</mark> और इसी प्रकार के कई अन्य <mark>transportation devices</mark> दिए हैं।</span></p>
+        <p><span class="compare-lab">maatu heard</span><span lang="hi">इसने हमें <mark>ट्रेन कार</mark> और इसी प्रकार के कई अन्य <mark>ट्रांसपोर्टेशन डिवाइसस</mark> दिए हैं</span></p>
       </div>
-      <div class="result">
-        <h3>Kannada costs 9 times the tokens of English</h3>
-        <p>Qwen2.5's tokenizer was trained mostly on English and Chinese. Each block is one token per word, on average:</p>
-        <div class="tok">
-          <div class="tok-row"><span class="tok-lab">English</span><span class="tok-blocks" style="--n:1.29"></span><span class="tok-v">1.3</span></div>
-          <div class="tok-row"><span class="tok-lab">Hindi</span><span class="tok-blocks" style="--n:4.14"></span><span class="tok-v">4.1</span></div>
-          <div class="tok-row"><span class="tok-lab">Kannada</span><span class="tok-blocks" style="--n:11.61"></span><span class="tok-v">11.6</span></div>
-        </div>
-        <p>So the first three words of a Kannada reply are about 35 tokens, against about 12 for Hindi, and Kannada
-          answers arrive 600 ms later (2.27 s median vs 1.67 s). A tokenizer built for Indic scripts is the next fix.</p>
+      <dl class="wer">
+        <div><dt>Word error rate, exact match</dt><dd>35.0%</dd></div>
+        <div><dt>Counting “train” and “ट्रेन” as the same word</dt><dd>14.1%</dd></div>
+        <div><dt>Hindi words alone</dt><dd>6.0%</dd></div>
+      </dl>
+      <p class="small">CS-FLEURS Hindi-English, 233 real read utterances. The cross-script matcher wrongly accepts an unrelated pair 0.2 to 0.4% of the time.</p>
+    </article>
+
+    <article class="result">
+      <h3>Kannada costs 9 times the tokens of English</h3>
+      <p>Qwen2.5's tokenizer was trained mostly on English and Chinese. Each block is one token per word, on average:</p>
+      <div class="tok">
+        <div class="tok-row"><span class="tok-lab">English</span><span class="tok-blocks" style="--n:1.29"></span><span class="tok-v">1.3</span></div>
+        <div class="tok-row"><span class="tok-lab">Hindi</span><span class="tok-blocks" style="--n:4.14"></span><span class="tok-v">4.1</span></div>
+        <div class="tok-row"><span class="tok-lab">Kannada</span><span class="tok-blocks" style="--n:11.61"></span><span class="tok-v">11.6</span></div>
       </div>
-    </div>
+      <p>So the first three words of a Kannada reply are about 35 tokens, against about 12 for Hindi, and Kannada
+        answers arrive 600 ms later (2.27 s median vs 1.67 s). A tokenizer built for Indic scripts is the next fix.</p>
+    </article>
   </section>
 
   <footer class="foot">
