@@ -12,7 +12,7 @@ browser mic ─WebSocket─▶ VAD + endpointing ─▶ speech-to-text ─▶ LL
                          Silero, 32 ms        IndicConformer    nanoserve   MMS-TTS, streamed
 ```
 
-![A recorded call: Hindi-English and Kannada test-set speech in, spoken replies out, and the latency of each turn drawn stage by stage](docs/demo.png)
+![The demo page: a recorded call drawn as two waveforms, the caller reading Hindi-English and Kannada test-set sentences and maatu replying, with the pause before each reply measured](docs/demo.png)
 
 **[Play the recorded call in your browser](https://9shrey.github.io/maatu/)** (no install; the
 page replays it with its original audio and timings).
